@@ -4,7 +4,7 @@
 const L = [
 { id: 'g-ablauf', part: 'g', title: 'So läuft eine Hand ab', sub: 'Einsatzrunden, Karten und Ihre Möglichkeiten', skill: 'ablauf',
   problem: `<p>Sechs Spieler sitzen am Tisch. Jeder bekommt zwei eigene Karten, dazu kommen bis zu fünf gemeinsame. Wer bekommt am Ende die Chips in der Mitte?</p>`,
-  terms: ['pot', 'blind', 'button', 'board', 'flop', 'turn', 'river', 'showdown', 'check', 'bet', 'call', 'raise', 'fold', 'allin'],
+  terms: ['pot', 'stapel', 'blind', 'button', 'board', 'flop', 'turn', 'river', 'showdown', 'check', 'bet', 'call', 'raise', 'fold', 'allin'],
   why: `<p>Sie gewinnen auf zwei Wegen: Sie zeigen am Ende die beste Hand, oder alle anderen geben vorher auf. Der zweite Weg macht Poker zu mehr als einem Kartenvergleich.</p>
     <p>Die Blinds gibt es, damit überhaupt gespielt wird. Ohne Pflichteinsatz könnte jeder kostenlos auf zwei Asse warten. So kostet Warten Geld, und es lohnt sich, um den Pot zu kämpfen.</p>`,
   ex: `<p>Die Karten kommen in Schritten. Vor jedem Schritt liegt eine Einsatzrunde. Tippen Sie sich durch eine Hand.</p>`, w: 'ablauf',
@@ -61,34 +61,60 @@ const L = [
   ex: `<p>Die Range hängt vom Platz ab. Under the Gun folgen fünf Spieler, also braucht man starke Karten: etwa 12 % aller Hände. Auf dem Button folgen nur zwei, das erlaubt etwa 37 %. Vergleichen Sie.</p>`, w: 'range',
   table: `<p>Benennen Sie bei jeder Erhöhung vor Ihnen den Platz des Gegners und schätzen Sie seine Range: eng, etwa jede achte Hand, oder weit, mehr als jede dritte.</p>` },
 
+{ id: 'a-prozent', part: 'a', title: 'Woher die Prozentsätze kommen', sub: 'Vier Arten von Zahlen und wie man sie berechnet', skill: 'proz',
+  problem: `<p>In dieser App lesen Sie Sätze wie „Under the Gun eröffnet mit 12 % aller Hände“, „Sie brauchen 25 %“ oder „Ihre Gewinnchance beträgt 46 %“. Woher kommen diese Zahlen? Und welche müssen Sie selbst ausrechnen können?</p>`,
+  terms: ['handanteil', 'duell'],
+  why: `<p>Alle diese Zahlen entstehen durch Zählen: günstige Fälle geteilt durch alle Fälle. Verwirrend ist nur, dass vier verschiedene Dinge gezählt werden.</p>
+    <ol><li><b>Handanteil</b> („12 % aller Hände“). Aus 52 Karten lassen sich 1.326 Kombinationen bilden. Under the Gun eröffnet man mit ${N(OPEN.UTG)} davon: ${N(OPEN.UTG)} geteilt durch 1.326 ergibt 12 %. Welche Hände dazugehören, ist keine Rechnung, sondern eine Empfehlung. Sie steht unter „Starthände“.</li>
+    <li><b>Preis</b> („Sie brauchen 25 %“). Einsatz geteilt durch den Pot nach Ihrem Call, wie in der Lektion zum Mitgehen.</li>
+    <li><b>Chance gegen eine bekannte Hand.</b> Vor dem Flop ist das ein Duell. Dafür gibt es sieben Richtwerte. Ab dem Flop zählen Sie Outs.</li>
+    <li><b>Chance gegen eine Range</b> („Ihre Gewinnchance beträgt 46 %“). Sie kennen die Hand des Gegners nicht, also nimmt man den Durchschnitt aller Duelle. Hände, die häufiger vorkommen, zählen stärker.</li></ol>
+    <p>Den Preis rechnen Sie am Tisch selbst, denn er ist einfach und immer genau. Duelle und Outs schätzen Sie mit wenigen gelernten Werten. Den Durchschnitt gegen eine Range rechnet niemand im Kopf. Dafür genügt die Frage: Liegen die meisten seiner Hände vor mir oder hinter mir?</p>`,
+  ex: `<p>Hier können Sie jede der vier Zahlen nachrechnen. Alle Werte stehen auch im Nachschlageblatt, das Sie jederzeit oben rechts über „Zahlen“ öffnen.</p>`, w: 'herkunft',
+  table: `<p>Fragen Sie bei jedem Prozentsatz zuerst: Zählt er Hände, einen Preis oder eine Chance? Auswendig brauchen Sie nur wenig: halber Pot kostet 25 %, ganzer Pot 33 %, dazu die sieben Duelle und die Outs von Flushchance (9) und offener Straßenchance (8).</p>` },
+
 { id: 'a-raise', part: 'a', title: 'Reaktion auf Erhöhungen', sub: 'Fold, Call oder noch einmal erhöhen', skill: 'def',
   problem: `<p>Sie halten Ass und Bube in verschiedenen Farben. Vor Ihnen erhöht jemand. Ist Ihre Hand gut genug?</p><p>[[As Jd]]</p>`,
   terms: ['dreibet', 'dominiert'],
-  why: `<p>Die Frage lässt sich ohne die Range des Gegners nicht beantworten. Wer als Erster am Tisch erhöht, hat fünf Spieler hinter sich und braucht starke Karten, etwa 12 % aller Hände. Trifft Ihr Ass, hält er oft AK oder AQ und liegt vorn. Vom Button erhöht er mit etwa 37 %, darunter viele schwächere Asse. Dann liegen oft Sie vorn.</p>
-    <p>Daraus folgen drei Regeln:</p>
-    <ul><li><b>3-Bet</b> mit Händen, die gegen seine Range vorn liegen. So zahlen schwächere Hände mehr. Gegen frühe Plätze sind das nur QQ, KK, AA und AK. Gegen späte Plätze auch TT, JJ, AQ und einige mehr.</li>
+  why: `<p>Für die Antwort müssen Sie keinen Prozentsatz kennen. Drei Fragen genügen, in dieser Reihenfolge:</p>
+    <ol><li><b>Woher kommt die Erhöhung?</b> Under the Gun und Hijack gelten als früh, Cutoff und Button als spät.</li><li><b>Steht meine Hand in der Liste für eine 3-Bet?</b> Dann erhöhen Sie erneut.</li><li><b>Steht sie in der Liste für einen Call?</b> Dann gehen Sie mit. Alles andere ist ein Fold.</li></ol>
+    <p><b>Gegen eine frühe Erhöhung</b></p><ul>${answerRows('early', ['BTN', 'BB'])}</ul>
+    <p><b>Gegen eine späte Erhöhung</b></p><ul>${answerRows('late', ['BTN', 'BB'])}</ul>
+    <p>Dieselben Listen stehen als farbige Tabelle unter „Starthände“. Lernen Sie zuerst nur die 3-Bets, dann die Calls gegen frühe Plätze.</p>
+    <p><b>Warum kommt es auf den Platz an?</b> Wer Under the Gun erhöht, hat fünf Spieler hinter sich und wählt starke Karten: ${of1326(OPEN.UTG)}, also 12 %. Trifft Ihr Ass, hält er oft AK oder AQ und liegt vorn. Vom Button sind es ${N(OPEN.BTN)} Kombinationen, also 37 %, darunter viele schwächere Asse. Dann liegen oft Sie vorn.</p>
+    <p><b>Der Gedanke hinter den Listen:</b></p>
+    <ul><li><b>3-Bet</b> mit Händen, die gegen seine Range vorn liegen. So zahlen schwächere Hände mehr. </li>
     <li><b>Call</b> mit Händen, die gut mithalten, aber eine 3-Bet nicht vertragen: Schwächere Hände gäben auf, bessere blieben.</li>
     <li><b>Fold</b> mit Händen, die oft dominiert sind. Sie treffen und verlieren trotzdem, und zwar einen großen Pot.</li></ul>
-    <p>Die Gewinnchance allein täuscht: AJo gewinnt gegen eine frühe Erhöhung rund 46 %. Das gilt aber nur, wenn alle fünf Karten kostenlos kämen. In Wirklichkeit folgen weitere Einsätze, und die verlieren Sie vor allem, wenn Sie dominiert sind.</p>`,
-  ex: `<p>AJo auf dem Button gegen eine Erhöhung Under the Gun: Fold. AJo im Big Blind gegen eine Erhöhung vom Button: Call. Dieselben Karten, andere Range. Der Vergleich zeigt, wie viele Asse mit besserer und schlechterer Beikarte dahinterstehen.</p>`, w: 'dominanz',
-  table: `<p>Fragen Sie bei jeder Erhöhung in dieser Reihenfolge: Wo sitzt der Gegner? Früh oder spät? Bin ich mit meiner Hand oft dominiert? Eine 3-Bet beträgt etwa das Dreifache seiner Erhöhung, aus den Blinds etwa das Vierfache, weil Sie danach zuerst handeln müssen.</p>` },
+    <p>Unter jeder Lösung sehen Sie zusätzlich Ihre Gewinnchance und die Tabelle, aus der sie entsteht. Sie ist zum Verstehen da, nicht zum Auswendiglernen. Allein täuscht sie sogar: AJo gewinnt gegen eine frühe Erhöhung rund 46 %, aber nur, wenn alle fünf Karten kostenlos kämen. In Wirklichkeit folgen weitere Einsätze, und die verlieren Sie vor allem, wenn Sie dominiert sind.</p>`,
+  ex: `<p>AJo auf dem Button gegen eine Erhöhung Under the Gun: Fold. AJo im Big Blind gegen eine Erhöhung vom Button: Call. Dieselben Karten, andere Range. Die Tabelle zeigt, gegen welche Hände Sie vorn liegen und wie daraus Ihre Gewinnchance entsteht.</p>`, w: 'dominanz',
+  table: `<p>Fragen Sie bei jeder Erhöhung in dieser Reihenfolge: Kommt sie früh oder spät? 3-Bet-Liste? Call-Liste? Sonst Fold. Eine 3-Bet beträgt etwa das Dreifache seiner Erhöhung, aus den Blinds etwa das Vierfache, weil Sie danach zuerst handeln müssen.</p>` },
 
-{ id: 'a-chance', part: 'a', title: 'Gewinnchancen schätzen', sub: 'Fünf Richtwerte statt langer Rechnung', skill: 'eq',
+{ id: 'a-chance', part: 'a', title: 'Gewinnchancen schätzen', sub: 'Outs zählen, dann mal 2 oder mal 4', skill: 'eq',
   problem: `<p>Der Gegner setzt alles. Den Preis kennen Sie: Sie brauchen 33 %. Aber wie oft gewinnt Ihre Hand überhaupt?</p>`,
   terms: ['ueberkarte', 'overpair'],
-  why: `<p>Am Tisch bleiben nur Sekunden. Fast alle Situationen ähneln einem von wenigen Grundmustern. Wer diese Muster kennt, muss nur noch einordnen.</p>
-    <p>Der Grund für die Werte ist die Zahl der Outs. Ein kleineres Paar hat gegen ein größeres nur 2 Outs, gewinnt also vor dem Flop nur in etwa jedem fünften Fall. Zwei Überkarten haben 6 Outs und fünf Karten Zeit, deshalb steht es fast gleich.</p>
-    <p>Mit jeder Karte, die nicht hilft, sinkt die Chance. Auf dem Turn ist ein Draw nur noch etwa halb so viel wert wie auf dem Flop.</p>`,
-  ex: `<p>Die Grundmuster im Vergleich, alle bis zum River gerechnet:</p>`, w: 'chancen',
-  table: `<p>Schätzen Sie vor jedem größeren Call zuerst Ihre Chance und danach den Preis. Umgekehrt neigt man dazu, sich die Chance passend zu reden.</p>` },
+  why: `<p>Jede Aufgabe dieser Art lösen Sie mit denselben drei Schritten:</p>
+    <ol><li><b>Wer liegt jetzt vorn?</b> Vergleichen Sie beide Hände auf dem aktuellen Board.</li>
+    <li><b>Wie viele Karten drehen das um?</b> Zählen Sie die Outs der Hand, die hinten liegt.</li>
+    <li><b>Umrechnen.</b> Auf dem Flop kommen noch zwei Karten: Outs mal 4. Auf dem Turn kommt noch eine: Outs mal 2. Das ist die Chance der hinteren Hand. Die vordere hat den Rest bis 100 %.</li></ol>
+    <p><b>Beispiel:</b> Sie halten [[7h 6h]], der Gegner [[Ks Qd]], der Flop ist [[Kh 9h 2c]]. Der Gegner hat ein Paar und liegt vorn. Ihnen hilft jedes Herz: 13 gibt es, 4 sehen Sie, also bleiben 9 Outs. 9 mal 4 ergibt 36 %. Der Gegner hat die übrigen 64 %.</p>
+    <p><b>Warum mal 2?</b> Auf dem Flop kennen Sie in diesen Aufgaben 7 von 52 Karten, 45 sind verdeckt. Jede davon kommt mit gut 2 % als nächste. Bei zwei Karten verdoppelt sich das, daher mal 4. Die Regel liegt meist weniger als 5 Prozentpunkte daneben. Das reicht, um Chance und Preis zu vergleichen.</p>
+    <p>Mit jeder Karte, die nicht hilft, halbiert sich die Chance also ungefähr. Am Tisch sehen Sie die Hand des Gegners nicht. Rechnen Sie dann gegen seine typische Hand, meist ein Paar mit der höchsten Karte.</p>`,
+  ex: `<p>Diese Muster kommen ständig vor. Unter jedem steht die Rechnung nach der Regel und das genau ausgezählte Ergebnis. Eine Überkarte zählt 3 Outs, zwei zählen 6, denn von jedem Wert sind noch drei Karten übrig.</p>`, w: 'chancen',
+  table: `<p>Zählen Sie vor jedem größeren Call zuerst Ihre Outs und rechnen Sie danach den Preis aus. Umgekehrt neigt man dazu, sich die Chance passend zu reden. Müssen Sie auf dem Turn vermutlich noch einmal zahlen, rechnen Sie auch auf dem Flop nur mal 2.</p>` },
 
 { id: 'a-board', part: 'a', title: 'Das Board lesen', sub: 'Wem hilft dieser Flop?', skill: 'tex',
   problem: `<p>Sie haben vor dem Flop erhöht, ein Gegner ging mit. Einmal liegt [[Kh 7c 2s]], einmal [[Js Ts 8d]]. Beide Male haben Sie nichts getroffen. Warum setzen Sie im ersten Fall und im zweiten eher nicht?</p>`,
   terms: ['toppair', 'trocken', 'nass', 'cbet'],
-  why: `<p>Der Flop trifft nicht jeden gleich. Auf einem trockenen Board hat der Gegner meist nichts und kaum Aussicht auf Besserung. Ein kleiner Einsatz genügt, damit er aufgibt: etwa ein Drittel des Pots.</p>
+  why: `<p>Die beiden Flops unterscheiden sich in einem Punkt: Wie viele Hände können noch eine Straße oder einen Flush bekommen? Prüfen Sie zwei Merkmale.</p>
+    <ul><li><b>Farben:</b> Bei drei verschiedenen Farben fehlt zum Flush zu viel. Liegen zwei oder drei Karten derselben Farbe, haben manche Gegner eine Flushchance.</li>
+    <li><b>Abstände:</b> K, 7 und 2 liegen zu weit auseinander für eine Straße. J, 10 und 8 liegen eng: Mit Q-9 oder 9-7 ist die Straße schon fertig, mit einer einzelnen 9 oder mit K-Q fehlt nur eine Karte.</li></ul>
+    <p>[[Kh 7c 2s]] <b>Trocken:</b> drei Farben, große Abstände. Es ändert sich wenig, deshalb das Wort.</p>
+    <p>[[Js Ts 8d]] <b>Draw-lastig:</b> zwei Pik und enge Werte. Fast jede weitere Karte verändert die Lage.</p>
+    <p>Daraus folgt der Plan. Auf einem trockenen Board hat der Gegner meist nichts und kaum Aussicht auf Besserung. Ein kleiner Einsatz genügt, damit er aufgibt: etwa ein Drittel des Pots.</p>
     <p>Auf einem draw-lastigen Board hat er häufiger etwas, das er nicht weglegt. Setzen Sie dort seltener, aber größer: etwa zwei Drittel des Pots. So bezahlen Draws einen Preis, der höher ist als ihre Chance.</p>
     <p>Die Continuation Bet wirkt, weil Ihre Range nach der Erhöhung stärker ist. Hohe Karten auf dem Board passen besser zu Ihnen als zu jemandem, der nur mitgegangen ist.</p>`,
-  ex: `<p>So verteilt sich die Range eines Gegners, der im Big Blind mitgegangen ist:</p>`, w: 'boards',
+  ex: `<p>So verteilt sich die Range eines Gegners, der im Big Blind mitgegangen ist. Dafür wird jede seiner Kombinationen einer Gruppe zugeordnet und gezählt. Achten Sie auf den gelben Teil:</p>`, w: 'boards',
   table: `<p>Stellen Sie sich auf jedem Flop zwei Fragen: Liegen zwei oder drei Karten einer Farbe? Liegen die Werte eng beieinander? Zweimal nein heißt trocken: klein und oft setzen.</p>` },
 
 { id: 'a-wert', part: 'a', title: 'Erwartungswert und Bluff', sub: 'Was eine Entscheidung im Durchschnitt bringt', skill: 'ev',
@@ -100,12 +126,14 @@ const L = [
   ex: `<p>Verändern Sie Einsatz und Aufgabequote:</p>`, w: 'ev',
   table: `<p>Merken Sie sich drei Werte für Bluffs: Halber Pot muss in einem Drittel der Fälle klappen, zwei Drittel Pot in 40 %, voller Pot in der Hälfte. Fragen Sie dann, ob dieser Gegner so oft aufgibt.</p>` },
 
-{ id: 'a-stapel', part: 'a', title: 'Stapeltiefe', sub: 'Wie viel Geld steht noch dahinter?', skill: 'spr',
-  problem: `<p>Sie halten das höchste Paar mit guter Beikarte, der Gegner setzt alles. Einmal hat er noch 200 hinter einem Pot von 150, einmal 2.000. Ist die Entscheidung dieselbe?</p>`,
-  terms: ['effektiv', 'spr'],
-  why: `<p>Je mehr Geld dahintersteht, desto stärker muss die Hand sein, mit der jemand alles einsetzt. Für 200 Chips riskiert man ein mittleres Paar oder einen Draw. Für 2.000 meist nur zwei Paare oder besser. Dasselbe Paar ist im ersten Fall gut genug, im zweiten oft geschlagen.</p>
-    <p>Umgekehrt brauchen manche Hände tiefe Stapel. Ein kleines Paar trifft den Drilling nur in etwa jedem achten Fall. Damit sich das lohnt, muss der eine Treffer die sieben Fehlversuche bezahlen. Da Sie nicht jedes Mal den ganzen Stapel gewinnen, sollte er grob das 15- bis 20-Fache Ihres Calls betragen.</p>`,
-  ex: `<p>Der Richtwert ist das Stapel-Pot-Verhältnis:</p>`, w: 'spr',
+{ id: 'a-stapel', part: 'a', title: 'Stapeltiefe', sub: 'Wie viele Chips noch gesetzt werden können', skill: 'spr',
+  problem: `<p>Sie halten [[Ah Kd]], der Flop ist [[Kc 8d 3s]]. Im Pot liegen 150 Chips. Nun setzt der Gegner alle Chips, die er noch besitzt.</p><ul><li>Fall 1: Er besitzt noch 200 Chips. Mitgehen kostet Sie 200.</li><li>Fall 2: Er besitzt noch 2.000 Chips. Mitgehen kostet Sie 2.000.</li></ul><p>Karten und Pot sind gleich. Ist die Entscheidung dieselbe?</p>`,
+  terms: ['tiefe', 'effektiv', 'spr'],
+  why: `<p>Der Stapel ist das, was ein Spieler noch vor sich liegen hat. Was im Pot liegt, gehört niemandem mehr. Am Spieltisch steht der Stapel als gelbe Zahl unter jedem Namen. Er sagt, wie viel in dieser Hand noch auf dem Spiel steht.</p>
+    <p>Nein, die Entscheidung ist nicht dieselbe. Je mehr jemand einsetzt, desto stärker ist meist seine Hand. 200 Chips riskiert man bei diesem Pot auch mit einem mittleren Paar oder einem Draw. 2.000 Chips setzt kaum jemand ohne zwei Paare oder besser. Im ersten Fall liegt Ihr Paar Könige meist vorn, im zweiten oft hinten.</p>
+    <p>Auch der Preis unterscheidet sich. Fall 1: 200 geteilt durch 550 ergibt 36 %. Fall 2: 2.000 geteilt durch 4.150 ergibt 48 %. Sie brauchen also mehr Gewinnchance und haben weniger.</p>
+    <p>Umgekehrt brauchen manche Hände tiefe Stapel. Ein kleines Paar trifft auf dem Flop den Drilling nur in etwa jedem achten Fall: 2 Outs mal 2 % mal 3 Karten ergibt 12 %. Damit sich das lohnt, muss der eine Treffer die sieben Fehlversuche bezahlen. Da Sie nicht jedes Mal den ganzen Stapel gewinnen, sollte der effektive Stapel grob das 15- bis 20-Fache Ihres Calls betragen.</p>`,
+  ex: `<p>Das Stapel-Pot-Verhältnis fasst das in einer Zahl zusammen. Ändern Sie beide Stapel und beobachten Sie, dass immer nur der kleinere zählt.</p>`, w: 'spr',
   table: `<p>Am Tisch sind die Stapel unterschiedlich groß. Schauen Sie vor dem Flop auf den effektiven Stapel: Mit kleinen Paaren gehen Sie nur gegen tiefe Stapel mit, gegen kurze nicht.</p>` },
 
 { id: 'a-lesen', part: 'a', title: 'Handlesen', sub: 'Die Range Runde für Runde eingrenzen', skill: 'read',

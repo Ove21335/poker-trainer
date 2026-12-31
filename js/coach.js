@@ -40,7 +40,7 @@ function advisePre(T, i, p, L, pot, k, ps, A) {
   const op = T.aggr, opp = T.pl[op], opos = posOf(T, op), t = traits(opp.ob), eff = Math.min(p.stack, opp.stack + 0), kind = 'kDef', lesson = ps === 'BB' || ps === 'SB' ? 'a-blinds' : 'a-raise', hints = [];
   const ty = typeText(opp, t); if (ty) hints.push({ t: ty, l: 'a-typen' });
   const w = T.pl.map((q, j) => j !== i && !q.folded && (q.line === 'raise' || j === op) ? rangeOf(T, j) : null).filter(Boolean).slice(0, 2);
-  const e = equityW(p.cards, [], w, 900), need = L.call / (pot + L.call), num = { e, need, n: w.length };
+  const G = w.length === 1 ? equityG(p.cards, [], w[0]) : null, e = G ? G.e : equityW(p.cards, [], w, 900), need = L.call / (pot + L.call), num = { e, need, n: w.length, grp: G?.grp };
   if (L.call > p.stack * .3 && L.call > BB * 4) {
     const why = `Sie müssten einen großen Teil Ihres Stapels einsetzen. Gegen die Hände, mit denen so gespielt wird, gewinnen Sie etwa ${pc(e)}, nötig sind ${pc(need)}.`;
     return JAM.has(k) ? A('raise', ['call'], why + ` ${k} gehört zu den wenigen Händen, die dafür stark genug sind.`, { ...num, to: L.max, kind, lesson: 'a-stapel', hints, loss: { fold: 2.5 } })
@@ -52,11 +52,11 @@ function advisePre(T, i, p, L, pot, k, ps, A) {
     if (t.n >= 20 && ph === 'early' && t.wide > 1.3) { ph = 'late'; shift = ` ${opp.name} spielt allerdings so viele Hände, dass Sie diese Erhöhung wie eine späte behandeln.`; }
     const d = DEF[ph], a = defend(k, opos, ps, ph), mix = d.mix.has(k), callers = lim;
     const who = phase(opos) === 'early' ? `Die Erhöhung kommt früh (${POSN[opos]}): Dahinter stehen vor allem starke Hände.` : `Die Erhöhung kommt spät (${POSN[opos]}): Dahinter stehen auch viele mittelmäßige Hände.`;
-    const chance = ` Ihre Gewinnchance gegen diese Auswahl liegt bei etwa ${pc(e)}.`;
+    const chance = ` Ihre Gewinnchance gegen diese Auswahl liegt bei etwa ${pc(e)}.${callers && w.length === 1 ? ' Die Mitgeher sind nicht eingerechnet, durch sie sinkt sie etwas.' : ''}`;
     const raiseTo = T.cur * (ps === 'SB' || ps === 'BB' ? 4 : 3) + callers * T.cur;
     hints.unshift({ t: who, l: 'a-raise' });
     const pair = k.length === 2 && R.indexOf(k[0]) <= 6;
-    if (a === 'call' && pair && eff < L.call * 12 && ps !== 'BB') return A('fold', ['call'], who + shift + ` ${k} gewinnt meist nur mit einem Drilling, und der kommt nur in etwa jedem achten Fall. Dahinter stehen nur noch ${chips(eff)} Chips, das deckt die Fehlversuche nicht.`, { ...num, kind, lesson: 'a-stapel', hints, loss: { raise: 1.5 } });
+    if (a === 'call' && pair && eff < L.call * 12 && ps !== 'BB') return A('fold', ['call'], who + shift + ` ${k} gewinnt meist nur mit einem Drilling, und der kommt nur in etwa jedem achten Fall. Zu gewinnen gibt es höchstens noch ${chips(eff)} Chips, das deckt die Fehlversuche nicht.`, { ...num, kind, lesson: 'a-stapel', hints, loss: { raise: 1.5 } });
     if (a === 'raise') return A('raise', ['call'], who + shift + chance + (mix ? ` ${k} eignet sich als gelegentlicher Bluff: Ihr Ass macht starke Gegnerhände seltener, und Sie können noch Flush oder Straße treffen.` : ` Damit liegen Sie vorn und sollten den Pot vergrößern.`), { ...num, to: raiseTo, kind, lesson, hints, loss: { fold: mix ? .3 : 2, call: .3 }, big: PCT[k] < .02 });
     if (a === 'call') return A('call', PCT[k] < .06 ? ['raise'] : [], who + shift + chance + (ps === 'BB' ? ` Im Big Blind haben Sie schon ${BB} bezahlt und zahlen nur noch ${L.call}. Dafür reichen ${pc(need)}.` : ' Das reicht zum Mitgehen. Erhöhen Sie, geben schwächere Hände auf und bessere bleiben.'), { ...num, kind, lesson, hints, loss: { fold: .6, raise: .7 } });
     const alt = defend(k, 'BTN', ps, 'late'), alt2 = ph === 'early' && alt !== 'fold' ? ` Gegen eine Erhöhung vom Button wäre ${k} spielbar.` : '';
@@ -87,7 +87,7 @@ function clues(T, i, opp) {
 
 function advisePost(T, i, p, L, pot, A) {
   const js = T.pl.map((q, j) => j).filter(j => j !== i && !T.pl[j].folded), n = js.length, river = T.street === 3;
-  const ws = js.map(j => cut(rangeOf(T, j), [...p.cards, ...T.board])), e = equityW(p.cards, T.board, ws.slice(0, 4), 1400), d = draws(p.cards, T.board);
+  const ws = js.map(j => cut(rangeOf(T, j), [...p.cards, ...T.board])), G = n === 1 ? equityG(p.cards, T.board, ws[0]) : null, e = G ? G.e : equityW(p.cards, T.board, ws.slice(0, 4), 1400), d = draws(p.cards, T.board);
   const opp = T.aggr >= 0 && T.aggr !== i ? T.aggr : js[0], oi = js.indexOf(opp), q = T.pl[opp], t = traits(q.ob), w = ws[Math.max(0, oi)];
   const mix = mixOf(w, T.board), now = ahead(p.cards, T.board, w), ip = js.every(j => inPos(T, i, j)), mine = evalHand([...p.cards, ...T.board]), mc = catOf(mine);
   const bd = evalHand(T.board), shared = mine === bd || (mc === catOf(bd) && mc < 4 && mc > 0);
@@ -95,8 +95,8 @@ function advisePost(T, i, p, L, pot, A) {
   const hold = `${mc ? describe(mine) + (shared ? ' (liegt offen, gehört also allen)' : '') : 'noch kein Paar'}${d.outs ? `, dazu eine ${d.name} (${d.outs} Outs)` : ''}`;
   const hints = clues(T, i, opp), ty = typeText(q, t); if (ty) hints.push({ t: ty, l: 'a-typen' });
   if (n > 1) hints.push({ t: `${n} Gegner sind noch dabei. Mit jedem weiteren steigt die Wahrscheinlichkeit, dass jemand getroffen hat.`, l: 'a-mehrere' });
-  if (spr < 2.5 && L.call < eff) hints.push({ t: `Es stehen nur noch ${chips(eff)} Chips hinter einem Pot von ${chips(pot)}. Mit einer guten Hand ist das Geld meist ohnehin im Pot.`, l: 'a-stapel' });
-  const base = { e, n, now, mix, hold, hints, opp, spr, d: d.outs, kind: L.call ? 'kCall' : 'kBet', ip };
+  if (spr < 2.5 && L.call < eff) hints.push({ t: `Im Pot liegen ${chips(pot)} Chips, gesetzt werden können höchstens noch ${chips(eff)}. Bei so kleinen Stapeln genügt eine gute Hand für alle Chips.`, l: 'a-stapel' });
+  const base = { e, grp: G?.grp, n, now, mix, hold, hints, opp, spr, d: d.outs, kind: L.call ? 'kCall' : 'kBet', ip };
   const real = river ? 1 : ip ? .94 : .87, lossOf = (ev, best) => { const l = {}; for (const a in ev) l[a] = Math.max(0, (ev[best] - ev[a]) / BB); return l; };
   const me = `Sie halten: ${hold}. Gewinnchance gegen ${n === 1 ? 'die möglichen Hände von ' + q.name : n + ' Gegner'}: etwa ${pc(e)}.`;
 
@@ -160,7 +160,8 @@ function decide(T, a, to) {
   const hard = good && (x.close || a === 'fold' && !x.clear || T.street > 1 && a === 'call' && x.e < .55 || x.bluff && a === 'raise');
   const f = z => z === undefined ? z : Math.round(z * 1000) / 1000;
   return { k: T.log.length, st: T.street, a, to: a === 'raise' ? to : 0, best: x.best, bto: x.to || 0, ok: x.ok, why: x.why, hints: x.hints, size, good, loss: f(loss), real, passive, hard, kind: x.kind, lesson: x.lesson,
-    e: f(x.e), need: f(x.need), n: x.n, now: f(x.now), mix: x.mix && Object.fromEntries(Object.entries(x.mix).map(([k, v]) => [k, f(v)])), hold: x.hold, opp: x.opp ?? T.aggr, pot: x.pot, call: x.call, spr: f(x.spr), big: x.big };
+    e: f(x.e), need: f(x.need), n: x.n, now: f(x.now), mix: x.mix && Object.fromEntries(Object.entries(x.mix).map(([k, v]) => [k, f(v)])), hold: x.hold, opp: x.opp ?? T.aggr, pot: x.pot, call: x.call, spr: f(x.spr), big: x.big,
+    grp: x.grp?.map(([id, s, q, ex]) => [id, f(s), f(q), ex]), fe: f(x.fe), eCall: f(x.eCall), outs: x.d || 0 };
 }
 const actName = (d, a = d.a, to = d.to) => ({ fold: 'Fold', check: 'Check', call: 'Call ' + chips(d.call), raise: (d.call || !d.st ? 'Raise auf ' : 'Bet ') + chips(to) })[a];
 

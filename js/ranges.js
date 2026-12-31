@@ -175,19 +175,47 @@ function equityW(hero, board, ws, it = 800) {
   }
   return sum / it;
 }
+// Zerlegt eine Range in verständliche Gruppen. Vor dem Flop zählt das Verhältnis zu den eigenen Karten, danach die Stärke auf dem Board.
+function groupId(hero, k, F) {
+  if (F) { const f = F[k]; return f.b >= 3 ? 'stark' : f.d === 2 ? 'draw' : f.b ? 'mittel' : 'nichts'; }
+  const [a, b] = hero.map(rk).sort((x, y) => y - x), [x, y] = PAIRS[k].map(rk).sort((x, y) => y - x);
+  if (a === b) return x === y ? (x > a ? 'hp' : 'kp') : y > a ? 'zo' : x > a ? 'eo' : 'no';
+  if (x === y) return x >= b ? 'pb' : 'ps';
+  if (x === a && y === b) return 'gl';
+  if (x === a || y === a || x === b || y === b) { const his = x === a || x === b ? y : x, mine = (x === a || y === a) ? b : a; return his > mine ? 'bk' : 'sk'; }
+  return x > a ? 'hk' : 'uk';
+}
+// Gewinnchance gegen eine Range als gewichteter Durchschnitt der Gruppen: { e, grp: [[Gruppe, Anteil, Gewinnchance, Beispiel]] }
+function equityG(hero, board, w, it = 1600) {
+  w = cut(w, [...hero, ...board]); const F = board.length ? fits(board) : null, g = {}; let s = 0;
+  for (let k = 0; k < 1326; k++) if (w[k]) { const id = groupId(hero, k, F), q = g[id] ||= { w: new Array(1326).fill(0), s: 0, ex: {} }; q.w[k] = w[k]; q.s += w[k]; s += w[k]; q.ex[PKEY[k]] = (q.ex[PKEY[k]] || 0) + w[k]; }
+  if (!s) return { e: .5, grp: [], n: 0 };
+  const small = Object.keys(g).filter(id => g[id].s / s < .03); // kleine Reste zusammenfassen
+  if (small.length > 1 || small.length && Object.keys(g).length > 5) { const q = { w: new Array(1326).fill(0), s: 0, ex: {} }; for (const id of small) { g[id].w.forEach((x, k) => { if (x) q.w[k] = x; }); q.s += g[id].s; Object.assign(q.ex, g[id].ex); delete g[id]; } g.rest = q; }
+  const grp = Object.entries(g).map(([id, q]) => [id, q.s / s, equityW(hero, board, [q.w], Math.max(150, Math.round(it * q.s / s))), Object.entries(q.ex).sort((a, b) => b[1] - a[1])[0][0]]).sort((a, b) => b[1] - a[1]);
+  return { e: grp.reduce((x, q) => x + q[1] * q[2], 0), grp, n: Math.round(s) };
+}
 // Gewinnchance einer Starthand (Kürzel) gegen eine Range, vor dem Flop
 const vsCache = new Map();
-function handVs(k, set, name, it = 4000) {
+function handG(k, set, name, it = 6000) {
   const id = k + '|' + name; if (vsCache.has(id)) return vsCache.get(id);
   const a = R.indexOf(k[0]), b = R.indexOf(k[1]), h = [a * 4, b * 4 + (k[2] === 's' ? 0 : 1)];
-  const e = equityW(h, [], [weights(set)], it); vsCache.set(id, e); return e;
+  const x = equityG(h, [], weights(set), it); x.hero = h; vsCache.set(id, x); return x;
 }
+const handVs = (k, set, name, it) => handG(k, set, name, it).e;
 // Exakte Gewinnchance gegen eine bekannte Hand (Flop oder Turn)
 function versus(h, v, b) {
   const u = new Set([...h, ...v, ...b]), d = []; for (let c = 0; c < 52; c++) if (!u.has(c)) d.push(c); let w = 0, n = 0;
   const t = x => { const a = evalHand([...h, ...x]), z = evalHand([...v, ...x]); w += a > z ? 1 : a === z ? .5 : 0; n++; };
   if (b.length === 5) t(b); else if (b.length === 4) for (const c of d) t([...b, c]); else for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) t([...b, d[i], d[j]]);
   return w / n;
+}
+// Outs bei offenen Karten: Wer liegt vorn, und welche nächsten Karten drehen das um?
+function outsOf(h, v, b) {
+  const a = evalHand([...h, ...b]), z = evalHand([...v, ...b]); if (a === z) return null;
+  const front = a > z, x = front ? v : h, y = front ? h : v, u = new Set([...h, ...v, ...b]), list = [];
+  for (let c = 0; c < 52; c++) if (!u.has(c)) { const p = evalHand([...x, ...b, c]); if (p > evalHand([...y, ...b, c])) list.push([c, p]); }
+  const est = list.length * (b.length === 3 ? 4 : 2) / 100; return { front, list, n: list.length, est, e: front ? 1 - est : est };
 }
 // Karten, die zu Straße, Flush oder besser führen (nur mit eigener Beteiligung)
 function draws(hole, board) {

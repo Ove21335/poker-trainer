@@ -2,6 +2,7 @@
 // re erkennt den Begriff im Text. Begriffe werden dort antippbar, und der Test prüft damit die Reihenfolge.
 const GLOSS = [
   ['pot', 'Pot', 'Pots?', 'Alle Chips in der Mitte, die in dieser Hand schon gesetzt wurden. Wer die Hand gewinnt, erhält den Pot.', 'g-ablauf'],
+  ['stapel', 'Stapel', 'Startstapel|Stapeln?|Stapels', 'Die Chips, die ein Spieler noch vor sich liegen hat und setzen kann. Chips im Pot gehören nicht mehr dazu. Mehr als Ihren Stapel können Sie in einer Hand nicht verlieren.', 'g-ablauf'],
   ['blind', 'Blinds', 'Small Blinds?|Big Blinds?|Blinds?', 'Pflichteinsätze, die zwei Spieler zahlen, bevor sie ihre Karten kennen: der Small Blind (hier 10) und der Big Blind (hier 20). Der Big Blind dient auch als Maßeinheit für Einsätze.', 'g-ablauf'],
   ['button', 'Button', 'Dealer-Button|Buttons?', 'Die runde Marke mit dem „D“. Sie wandert nach jeder Hand einen Platz weiter und bestimmt die Reihenfolge am Tisch.', 'g-ablauf'],
   ['board', 'Board', 'Boards?', 'Die offenen Karten in der Mitte. Sie gehören allen Spielern gemeinsam.', 'g-ablauf'],
@@ -45,6 +46,9 @@ const GLOSS = [
   ['range', 'Range', 'Ranges?', 'Die Gesamtheit aller Hände, mit denen ein Spieler so handeln würde. Sie kennen seine Karten nicht, können die Range aber eingrenzen.', 'a-range'],
   ['kombi', 'Kombination', 'Kombinationen|Kombination', 'Eine konkrete Zusammenstellung zweier Karten. Ein Paar gibt es in 6 Kombinationen, zwei Karten in einer Farbe in 4, in verschiedenen Farben in 12.', 'a-range'],
 
+  ['handanteil', 'Handanteil', 'Handanteile?', 'Welchen Teil aller Hände jemand so spielt: gespielte Kombinationen geteilt durch 1.326. So viele Kombinationen aus zwei Karten gibt es insgesamt.', 'a-prozent'],
+  ['duell', 'Duell', 'Duelle?n?|Duells', 'Der Vergleich zweier bekannter Hände, zum Beispiel ein Paar Achten gegen Ass und König. Teilt man alle möglichen restlichen Karten aus, lässt sich zählen, wie oft welche Hand gewinnt.', 'a-prozent'],
+
   ['dreibet', '3-Bet', '3-Bets?', 'Die erneute Erhöhung nach einer Erhöhung. Die Zählung beginnt beim Big Blind: Er ist der erste Einsatz, die Erhöhung der zweite, die nächste Erhöhung der dritte.', 'a-raise'],
   ['dominiert', 'Dominiert', '[Dd]ominierte?n?|[Dd]ominiert|Dominanz', 'Zwei Hände teilen eine Karte, und die andere Hand hat die bessere Beikarte. AJ ist von AQ dominiert: Kommt ein Ass, haben beide ein Paar Asse, aber AQ gewinnt.', 'a-raise'],
 
@@ -52,14 +56,15 @@ const GLOSS = [
   ['overpair', 'Überpaar', 'Überpaare?n?', 'Ein eigenes Paar, das höher ist als alle Karten auf dem Board. International: Overpair.', 'a-chance'],
 
   ['toppair', 'Höchstes Paar', '[Hh]öchste[sn]? Paar', 'Eine eigene Karte bildet mit der höchsten Karte des Boards ein Paar. International: Top Pair.', 'a-board'],
-  ['trocken', 'Trockenes Board', '[Tt]rockene[sn]? Boards?|trocken', 'Ein Board, auf dem kaum Draws möglich sind, zum Beispiel K-7-2 in drei Farben.', 'a-board'],
-  ['nass', 'Draw-lastiges Board', '[Dd]raw-lastige?[snr]?', 'Ein Board, auf dem viele Hände noch zu Flush oder Straße werden können, zum Beispiel J-10-8 mit zwei Herzen.', 'a-board'],
+  ['trocken', 'Trockenes Board', '[Tt]rockene[sn]? (?:Boards?|Flops?)|[Tt]rocken', 'Ein Board, auf dem kaum jemand auf eine Straße oder einen Flush warten kann: lauter verschiedene Farben, Werte weit auseinander. Beispiel: K-7-2 in drei Farben. Wer hier nichts hat, bekommt mit der nächsten Karte selten etwas Starkes.', 'a-board'],
+  ['nass', 'Draw-lastiges Board', '[Dd]raw-lastige?[snr]?', 'Das Gegenteil von trocken. Auf diesem Board haben viele Hände einen Draw, ihnen fehlt also nur noch eine Karte zu Straße oder Flush. Das passiert, wenn Karten dieselbe Farbe haben und die Werte nah beieinander liegen. Beispiel: J-10-8 mit zwei Pik. International heißt es auch nasses Board.', 'a-board'],
   ['cbet', 'Continuation Bet', 'Continuation Bets?', 'Der Einsatz auf dem Flop durch den Spieler, der vor dem Flop zuletzt erhöht hat. Er setzt seine Geschichte fort.', 'a-board'],
 
   ['ev', 'Erwartungswert', 'Erwartungswerte?s?', 'Der durchschnittliche Gewinn oder Verlust einer Entscheidung, wenn man sie sehr oft wiederholt. Kürzel: EV.', 'a-wert'],
   ['quote', 'Mindestquote', 'Mindestquoten?', 'Wie oft der Gegner aufgeben muss, damit ein reiner Bluff kein Geld kostet: Einsatz geteilt durch Pot plus Einsatz.', 'a-wert'],
 
-  ['effektiv', 'Effektiver Stapel', '[Ee]ffektive[rn]? Stapel', 'Der kleinere der beiden Stapel. Mehr kann in dieser Hand zwischen Ihnen nicht gewonnen oder verloren werden.', 'a-stapel'],
+  ['tiefe', 'Stapeltiefe', 'Stapeltiefe|[Tt]iefen? Stapeln?|[Kk]urzen? Stapeln?', 'Wie groß die Stapel im Verhältnis zum Pot sind. Tiefe Stapel: Es kann noch ein Vielfaches des Pots gesetzt werden. Kurze Stapel: Es ist kaum mehr übrig, als schon im Pot liegt.', 'a-stapel'],
+  ['effektiv', 'Effektiver Stapel', '[Ee]ffektive[rn]? Stapel', 'Der kleinere der beiden Stapel. Hat ein Spieler 2.000 und der andere 600, geht es zwischen ihnen um höchstens 600. Den Rest kann niemand gewinnen.', 'a-stapel'],
   ['spr', 'Stapel-Pot-Verhältnis', 'Stapel-Pot-Verhältnis|SPR', 'Effektiver Stapel geteilt durch den Pot auf dem Flop. Kürzel: SPR. Je kleiner die Zahl, desto weniger Hand brauchen Sie für alle Chips.', 'a-stapel'],
 
   ['linie', 'Linie', 'Linien?', 'Die Folge aller Aktionen eines Spielers in einer Hand, etwa: mitgehen, mitgehen, dann groß setzen.', 'a-lesen'],

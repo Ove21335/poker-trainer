@@ -1,7 +1,7 @@
 // Bewertung und Review: Abnahmekriterium "nach 25 echten Entscheidungen, drei bis fünf Hände"
 const test = require('node:test'), assert = require('node:assert/strict');
 const N = ['newTable', 'newHand', 'botAct', 'act', 'legal', 'observe', 'advise', 'decide', 'record', 'pickKey', 'summary', 'handText', 'stateAt', 'REVIEW_AT', 'isReal', 'defend', 'OPEN', 'handVs', 'adaptTo', 'potOf', 'LMAP', 'actName'];
-const G = require('./load')(['engine.js', 'audit.js', 'ranges.js', 'bots.js', 'coach.js', 'cards.js', 'glossary.js', 'lessons.js'], N);
+const G = require('./load')(['engine.js', 'audit.js', 'ranges.js', 'bots.js', 'coach.js', 'cards.js', 'zahlen.js', 'glossary.js', 'lessons.js'], N);
 const play = (T) => { G.newHand(T); const dec = []; while (!T.over) { if (T.turn) { G.botAct(T, T.turn); continue; } const s = structuredClone(T), k = T.log.length; G.botAct(T, 0); const e = T.log[k]; dec.push(G.decide(s, e.a === 'bet' ? 'raise' : e.a, e.to)); } G.observe(T); return G.record(T, dec); };
 test('Zwölf Reviews: Auslöser, Umfang, Begründungen, Nachspielen', () => {
   let wert = 0;

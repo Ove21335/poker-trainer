@@ -1,6 +1,6 @@
 // Lernstand und laufende Sitzung. Gespeichert wird auf dem Gerät und, in der Fassung innerhalb von Claude, in der Datenbank der Seite.
 const KEY = 'poker-trainer-v2', SKEY = 'poker-trainer-v2-sitzung', OLD = 'poker-trainer-v1';
-const SKILLS = ['ablauf', 'win', 'pos', 'ord', 'hand', 'odds', 'strat', 'range', 'def', 'eq', 'tex', 'ev', 'spr', 'read', 'plan', 'size', 'multi', 'blind', 'opp'];
+const SKILLS = ['ablauf', 'win', 'pos', 'ord', 'hand', 'odds', 'strat', 'range', 'proz', 'def', 'eq', 'tex', 'ev', 'spr', 'read', 'plan', 'size', 'multi', 'blind', 'opp'];
 const TKEYS = ['kOpen', 'kDef', 'kBet', 'kCall'];
 const fresh = () => ({ v: 2, n: 0, hands: 0, net: 0, sk: {}, rec: {}, done: {}, real: 0, reviews: [], set: { hidden: true, mixed: true, hero: 2000, fast: false } });
 const pairOf = x => [Math.max(0, +x?.[0] || 0), Math.max(0, +x?.[1] || 0)];

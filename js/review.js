@@ -65,6 +65,7 @@ function solution(H, key, d) {
   const better = !d.good, opp = H.names[d.opp], hints = d.hints.filter(h => !d.why.includes(h.t));
   return `<span class="vd ${key.v}">${VERD[key.v]}</span><h3>${better ? 'Besser: ' + actName(d, d.best, d.bto) : key.v === 'pech' ? `Richtig: ${actName(d)}` : `${actName(d)} war richtig`}</h3>
     ${d.thought ? `<p><b>Ihr Gedanke:</b> ${esc(d.thought)} ${reply(d, d.ti)}</p>` : ''}<p><b>Warum:</b> ${d.why}</p>${d.size ? `<p><b>Höhe:</b> ${d.size}</p>` : ''}
+    ${derive(d, opp || 'der Gegner')}
     ${hints.length ? `<h4>${better ? 'Hinweise, die Sie übersehen haben könnten' : 'Hinweise in dieser Lage'}</h4><ul>${hints.map(h => `<li>${h.t} <a href="#lektion-${h.l}" class="nolink">Lektion</a></li>`).join('')}</ul>` : ''}
     ${d.mix ? `<h4>Was ${opp} haben konnte</h4>${mixBar(d.mix)}${mixKey()}<p class="mini">Seine Range, also alle möglichen Hände nach seinen bisherigen Aktionen. Geschätzt, nicht gewusst.</p>`.replace('Seine Range', 'Die Range').replace('seinen bisherigen', 'den bisherigen') : ''}
     <div class="row"><button class="pri" id="rv-w">Hand zu Ende spielen</button><button id="rv-e">Zum Ende</button></div>${ai('rv-ai', 'Claude zu dieser Hand fragen', 'rv-c', 'Hand als Text kopieren')}`;

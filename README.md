@@ -1,6 +1,6 @@
 # Poker-Trainer 2
 
-Lernprogramm für Texas Hold'em No Limit am Tisch mit sechs Spielern: 18 Lektionen, Spieltisch mit fünf Gegnern, Review nach 25 echten Entscheidungen. Es geht um Spielchips, nicht um Geld.
+Lernprogramm für Texas Hold'em No Limit am Tisch mit sechs Spielern: 19 Lektionen, Spieltisch mit fünf Gegnern, Review nach 25 echten Entscheidungen. Es geht um Spielchips, nicht um Geld.
 
 ## Zwei Fassungen, ein Code
 
@@ -36,6 +36,7 @@ Keine Anmeldung, keine Zugangsschlüssel, keine Aufrufe fremder Server. Der Lern
 | `js/ranges.js` | mögliche Hände der Gegner, Gewinnchancen |
 | `js/bots.js` | fünf Gegner; zwei passen sich an |
 | `js/coach.js` | Bewertung mit Begründung, Auswahl der Schlüsselhände |
+| `js/zahlen.js` | Herkunft der Prozentsätze: Richtwerte, Rechenwege, Nachschlageblatt |
 | `js/lessons.js`, `quizzes.js`, `glossary.js`, `widgets.js` | Lektionen, Übungen, Begriffe, Grafiken |
 | `js/store.js` | Lernstand, Übertragungscode, Übernahme aus Version 1 |
 | `js/ui.js`, `table.js`, `review.js`, `main.js` | Oberfläche |

@@ -8,9 +8,10 @@ const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth(
 // ---------- Glossar ----------
 // Macht die erste Nennung jedes Begriffs in einem Abschnitt antippbar.
 function link(root) {
-  const seen = new Set(), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('button,a,.c,.mx,.gl,h1,h2,textarea,output,.nolink') ? 2 : 1 }), nodes = [];
+  const seen = new Set(), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('button,a,summary,.c,.mx,.gl,h1,h2,textarea,output,.nolink') ? 2 : 1 }), nodes = [];
   while (w.nextNode()) nodes.push(w.currentNode);
   for (const n of nodes) {
+    if (/\d %/.test(n.data)) n.data = n.data.replace(/(\d) %/g, '$1\u00a0%');
     const hits = termsIn(n.data).filter(x => !seen.has(x.id) && seen.add(x.id)); if (!hits.length) continue;
     const f = document.createDocumentFragment(); let p = 0;
     for (const h of hits) { f.append(n.data.slice(p, h.at)); const b = document.createElement('button'); b.className = 'gl'; b.dataset.g = h.id; b.textContent = h.text; f.append(b); p = h.at + h.text.length; }
@@ -28,17 +29,20 @@ function glossary(id) {
 }
 document.addEventListener('click', e => { const g = e.target.closest('.gl'); if (g) glossary(g.dataset.g); if (e.target.closest('#sheet a[href^="#"]')) sheet.close(); });
 $('b-gl').onclick = () => glossary();
+const openNumbers = () => openSheet('Zahlen zum Nachschlagen', zahlen());
+$('b-za').onclick = openNumbers;
 
 // ---------- Übungen ----------
 // next() liefert den Schlüssel der nächsten Übung, done(ok) meldet das Ergebnis
 function mountQuiz(el, next, done) {
   const show = () => {
     const nx = next(), key = nx.key || nx, x = makeQuiz(key);
-    el.innerHTML = `${nx.note ? `<p class="tag">${nx.note}</p>` : ''}<div class="qh">${x.html}</div><p class="q">${x.q}</p><div class="ans">${x.a.map((a, i) => `<button data-i="${i}">${a}</button>`).join('')}</div><div class="fb" aria-live="polite"></div><button class="pri go" hidden>Nächste Aufgabe</button>`;
-    const go = el.querySelector('.go'), fb = el.querySelector('.fb'), bs = [...el.querySelectorAll('[data-i]')]; go.onclick = show; link(el.querySelector('.qh'));
+    el.innerHTML = `${nx.note ? `<p class="tag">${nx.note}</p>` : ''}<div class="qh">${x.html}</div><p class="q">${x.q}</p>${x.help ? `<details class="hp"><summary>Hilfe</summary>${x.help}</details>` : ''}<div class="ans">${x.a.map((a, i) => `<button data-i="${i}">${a}</button>`).join('')}</div><div class="fb" aria-live="polite"></div><button class="pri go" hidden>Nächste Aufgabe</button>`;
+    const go = el.querySelector('.go'), fb = el.querySelector('.fb'), bs = [...el.querySelectorAll('[data-i]')]; hp = el.querySelector('.hp'); go.onclick = show; link(el.querySelector('.qh')); if (hp) link(hp);
+    if (hp) hp.ontoggle = () => { if (hp.open && !fb.innerHTML) hp.dataset.used = 1; };
     bs.forEach((b, i) => b.onclick = () => {
-      const ok = i === x.r; score(key, ok); bs.forEach((o, j) => { o.disabled = true; if (j === x.r) o.classList.add('hit'); }); if (!ok) b.classList.add('miss');
-      fb.innerHTML = `<p><b>${ok ? 'Richtig.' : 'Nicht ganz.'}</b> ${x.why}</p>${x.more || ''}`; link(fb); go.hidden = false; done?.(ok, key);
+      const ok = i === x.r, aid = !!hp?.open || hp?.dataset.used; if (!aid) score(key, ok); bs.forEach((o, j) => { o.disabled = true; if (j === x.r) o.classList.add('hit'); }); if (!ok) b.classList.add('miss');
+      fb.innerHTML = `<p><b>${ok ? 'Richtig.' : 'Nicht ganz.'}</b> ${x.why}</p>${x.more || ''}${aid ? '<p class="mini">Mit Hilfe beantwortet. Diese Aufgabe zählt nicht für den Lernstand.</p>' : ''}`; link(fb); go.hidden = false; done?.(ok, key);
     });
   }; show();
 }
@@ -105,15 +109,15 @@ function charts() {
   const n = a => ALL.filter(k => act(k) === a).reduce((s, k) => s + combos(k), 0) / 1326;
   const seats = md === 'open' ? OPENERS : ['BTN', 'SB', 'BB'], cur = md === 'open' ? mp : seat;
   const info = k => md === 'open' ? (w => `${k} (${nice(k)}): ${w.length === 5 ? 'aus jeder Position spielbar' : w.length ? 'spielbar aus ' + w.map(p => POSN[p]).join(', ') : 'aus keiner Position gut genug'}.`)(OPENERS.filter(p => OPEN[p].has(k)))
-    : `${k} (${nice(k)}): ${{ raise: '3-Bet', call: 'Call', fold: 'Fold' }[act(k)]}. ${whyDef(k, md === 'early' ? 'UTG' : 'BTN', seat === 'BTN' && md === 'late' ? 'BTN' : seat)}`;
+    : `${k} (${nice(k)}): ${{ raise: '3-Bet', call: 'Call', fold: 'Fold' }[act(k)]}. ${whyDef(k, md === 'early' ? 'UTG' : 'BTN', seat === 'BTN' && md === 'late' ? 'BTN' : seat)}${(o => (g => `<details><summary>Woher kommen die ${pc(g.e)}?</summary>${groupTable(g.grp, g.e)}</details>`)(handG(k, OPEN[o], o)))(md === 'early' ? 'UTG' : 'BTN')}`;
   el.innerHTML = `<div class="in sh"><div><h2>${md === 'open' ? 'Womit Sie eröffnen' : 'Wie Sie auf Erhöhungen antworten'}</h2>${seg('Situation', Object.entries(MODES), md)}<div id="s2">${seg(md === 'open' ? 'Ihre Position' : 'Ihr Platz', seats.map(p => [p, p === 'BTN' && md !== 'open' ? 'Nicht im Blind' : POSN[p]]), cur)}</div>
-    <p>${md === 'open' ? `Alle vor Ihnen haben aufgegeben. Vom Platz ${POSN[mp]} erhöhen Sie mit etwa <b>${pc(n('raise'))}</b> aller Hände.` : `${md === 'early' ? 'Erhöhung von Under the Gun oder Hijack' : 'Erhöhung vom Cutoff oder Button'}. Sie machen mit <b>${pc(n('raise'))}</b> eine 3-Bet und gehen mit <b>${pc(n('call'))}</b> mit.`}</p>
+    <p>${md === 'open' ? `Alle vor Ihnen haben aufgegeben. Vom Platz ${POSN[mp]} erhöhen Sie mit etwa <b>${pc(n('raise'))}</b> aller Hände, das sind ${of1326(OPEN[mp])}.` : `${md === 'early' ? 'Erhöhung von Under the Gun oder Hijack' : 'Erhöhung vom Cutoff oder Button'}. Sie machen mit <b>${pc(n('raise'))}</b> eine 3-Bet und gehen mit <b>${pc(n('call'))}</b> mit.`}</p>
     ${grid(k => cl[act(k)] + (k === sel ? ' sel' : ''), 'button')}<div class="key"><span><i class="k1"></i>${md === 'open' ? 'erhöhen' : '3-Bet'}</span>${md === 'open' ? '' : '<span><i class="k2"></i>mitgehen</span>'}<span><i class="k0"></i>wegwerfen</span><span><b>s</b> eine Farbe</span><span><b>o</b> verschiedene Farben</span><span><b>T</b> = 10</span></div>
-    <p id="mxi" aria-live="polite">${sel ? info(sel) : 'Tippen Sie auf eine Hand, um den Grund zu sehen.'}</p><p class="mini">Gilt für etwa 100 Big Blinds Stapel und ist eine vorsichtige Vereinfachung für den Einstieg. ${md === 'open' ? 'Der Big Blind fehlt, weil er nicht eröffnet.' : 'A5s und A4s sind gegen späte Erhöhungen gelegentliche Bluffs, ein Call ist ebenso richtig.'}</p></div>
+    <div id="mxi" aria-live="polite">${sel ? info(sel) : 'Tippen Sie auf eine Hand, um den Grund zu sehen.'}</div><p class="mini">Gilt für etwa 100 Big Blinds Stapel und ist eine vorsichtige Vereinfachung für den Einstieg. ${md === 'open' ? 'Der Big Blind fehlt, weil er nicht eröffnet.' : 'A5s und A4s sind gegen späte Erhöhungen gelegentliche Bluffs, ein Call ist ebenso richtig.'}</p></div>
     <section class="ex"><h3>Übung: ${md === 'open' ? 'Raise oder Fold?' : 'Fold, Call oder 3-Bet?'}</h3><div class="qz"></div></section></div>`;
   const [a, b] = el.querySelectorAll('.seg'); a.onclick = e => { const v = e.target.dataset.v; if (v) { md = v; sel = ''; charts(); } }; b.onclick = e => { const v = e.target.dataset.v; if (v) { if (md === 'open') mp = v; else seat = v; paint(); } };
   const paint = () => { const q = el.querySelector('.qz'); charts.keep = q; charts(); }; link(el.querySelector('.sh>div'));
-  el.querySelectorAll('.mx button').forEach(x => x.onclick = () => { sel = x.dataset.k; el.querySelectorAll('.mx .sel').forEach(y => y.classList.remove('sel')); x.classList.add('sel'); $('mxi').textContent = info(sel); link($('mxi')); });
+  el.querySelectorAll('.mx button').forEach(x => x.onclick = () => { sel = x.dataset.k; el.querySelectorAll('.mx .sel').forEach(y => y.classList.remove('sel')); x.classList.add('sel'); $('mxi').innerHTML = info(sel); link($('mxi')); });
   if (charts.keep) { el.querySelector('.qz').replaceWith(charts.keep); charts.keep = null; } else mountQuiz(el.querySelector('.qz'), () => md === 'open' ? 'hand' : 'def');
 }
 
