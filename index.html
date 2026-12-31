@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Poker-Trainer 2</title>
+<meta name="claude:search" content="Interaktiver Trainer für Texas Hold'em No Limit auf Deutsch. 18 Lektionen mit Übungen und Glossar, Starthand-Tabellen mit Begründung und ein Spieltisch um Spielgeld gegen fünf Computergegner. Nach 25 Entscheidungen spielt man im Review drei bis fünf Schlüsselhände nach. Weinroter Filz, weiße Karten, gelbe Chips. Auch: Poker lernen, Poker-App, Range-Trainer, Pot-Odds-Übung.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a0d1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poker-Trainer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<header><div class="in"><h1>Poker-Trainer</h1>
+<nav aria-label="Bereiche"><a href="#lernen">Lernen</a><a href="#starthaende">Starthände</a><a href="#tisch">Spieltisch</a><a href="#review" id="n-rev">Review</a></nav>
+<button id="b-gl" class="hb1">Glossar</button></div></header>
+
+<main id="v-lernen"></main>
+<main id="v-lektion" hidden></main>
+<main id="v-ueben" hidden></main>
+<main id="v-starthaende" hidden></main>
+<main id="v-tisch" hidden>
+  <div class="tbar"><div id="t-info"></div><button id="b-set">Einstellen</button></div>
+  <div class="tb" id="tb"></div>
+  <div class="ctl" id="ctl"></div>
+</main>
+<main id="v-review" hidden></main>
+
+<dialog id="sheet" aria-labelledby="sh-t"><div class="shi"><div class="shh"><h2 id="sh-t"></h2><button id="sh-x">Schließen</button></div><div id="sh-b"></div></div></dialog>
+
+<script src="js/engine.js"></script>
+<script src="js/audit.js"></script>
+<script src="js/ranges.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/quizzes.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/table.js"></script>
+<script src="js/review.js"></script>
+<script src="js/main.js"></script>
+</body></html>
