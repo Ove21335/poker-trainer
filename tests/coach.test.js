@@ -4,16 +4,18 @@ const N = ['newTable', 'newHand', 'botAct', 'act', 'legal', 'observe', 'advise',
 const G = require('./load')(['engine.js', 'audit.js', 'ranges.js', 'bots.js', 'coach.js', 'cards.js', 'glossary.js', 'lessons.js'], N);
 const play = (T) => { G.newHand(T); const dec = []; while (!T.over) { if (T.turn) { G.botAct(T, T.turn); continue; } const s = structuredClone(T), k = T.log.length; G.botAct(T, 0); const e = T.log[k]; dec.push(G.decide(s, e.a === 'bet' ? 'raise' : e.a, e.to)); } G.observe(T); return G.record(T, dec); };
 test('Zwölf Reviews: Auslöser, Umfang, Begründungen, Nachspielen', () => {
+  let wert = 0;
   for (let r = 0; r < 12; r++) {
     const T = G.newTable({}), hands = []; let n = 0;
     while (n < G.REVIEW_AT) { const H = play(T), c = H.dec.filter(d => d.real).length; if (c) { hands.push(H); n += c; } }
     const keys = G.pickKey(hands); assert.ok(keys.length >= 3 && keys.length <= 5, 'Anzahl ' + keys.length); assert.equal(new Set(keys.map(k => k.h)).size, keys.length);
     for (const k of keys) { const H = hands[k.h], d = H.dec.find(d => d.k === k.k); assert.ok(d && d.real); assert.ok(d.why.length > 40); if (k.v === 'fehler' || k.v === 'chance') assert.ok(!d.good); else assert.ok(d.good); assert.equal(H.log[d.k].i, 0); }
     for (const H of hands) {
-      for (const d of H.dec) { assert.ok(!/undefined|NaN/.test(d.why + d.size + JSON.stringify(d.hints) + G.actName(d, d.best, d.bto))); assert.ok(G.LMAP[d.lesson]); for (const h of d.hints) assert.ok(G.LMAP[h.l], h.l); assert.equal(G.stateAt(H, d.k).pot, d.pot); }
+      for (const d of H.dec) { if (/Das ist ein Einsatz für den Wert\.$/.test(d.why)) { wert++; assert.ok(+d.why.match(/gewinnen Sie noch (\d+)/)[1] >= 50, 'Einsatz für den Wert ohne Vorsprung: ' + d.why); } assert.ok(!/undefined|NaN/.test(d.why + d.size + JSON.stringify(d.hints) + G.actName(d, d.best, d.bto))); assert.ok(G.LMAP[d.lesson]); for (const h of d.hints) assert.ok(G.LMAP[h.l], h.l); assert.equal(G.stateAt(H, d.k).pot, d.pot); }
       const z = G.stateAt(H, H.log.length); H.start.forEach((s, i) => assert.equal(z.stack[i] + H.res.win[i] + H.res.back[i], s + H.res.net[i])); assert.ok(!/undefined|NaN/.test(G.handText(H)));
     }
   }
+  assert.ok(wert > 5);
 });
 test('Klare Folds zählen nicht, falsche Folds schon', () => { assert.equal(G.isReal({ best: 'fold', clear: true }, 'fold'), false); assert.equal(G.isReal({ best: 'raise' }, 'fold'), true); assert.equal(G.isReal({ best: 'fold', clear: true }, 'call'), true); assert.equal(G.isReal({ best: 'check', free: true }, 'check'), false); });
 test('Beispiellektion: AJ gegen frühe Erhöhung Fold, im Big Blind gegen den Button Call', () => { assert.equal(G.defend('AJo', 'UTG', 'BTN'), 'fold'); assert.equal(G.defend('AJo', 'BTN', 'BB'), 'call'); assert.ok(G.handVs('AJo', G.OPEN.UTG, 'UTG') < .5 && G.handVs('AJo', G.OPEN.BTN, 'BTN') > .55); });

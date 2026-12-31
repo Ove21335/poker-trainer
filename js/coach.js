@@ -114,7 +114,7 @@ function advisePost(T, i, p, L, pot, A) {
     const info = { ...base, to, fe: B.f, eCall: B.c, size: B.x, lesson: river || T.street === 2 ? 'a-plan' : 'a-board' };
     if (diff > .1) {
       const okay = bluff || diff < .2 ? ['check'] : [];
-      const more = bluff ? ` Das lohnt sich als ${d.outs && !river ? 'Semi-Bluff' : 'Bluff'}, weil genügend Hände aufgeben.${t.fold < .75 ? ' Vorsicht: Dieser Gegner gibt selten auf.' : ''}` : ' Schwächere Hände bezahlen also oft genug: Das ist ein Einsatz für den Wert.';
+      const more = bluff ? ` Das lohnt sich als ${d.outs && !river ? 'Semi-Bluff' : 'Bluff'}, weil genügend Hände aufgeben.${t.fold < .75 ? ' Vorsicht: Dieser Gegner gibt selten auf.' : ''}` : B.c < .5 ? ` Bei einem Call liegen Sie also etwas öfter hinten als vorn. Der Einsatz lohnt sich trotzdem, weil ${B.f >= .5 ? 'mehr als die Hälfte' : 'ein guter Teil'} der Hände sofort aufgibt.` : ' Schwächere Hände bezahlen also oft genug: Das ist ein Einsatz für den Wert.';
       return A('raise', okay, me + why + more, { ...info, lesson: bluff ? 'a-wert' : info.lesson, bluff, loss: bluff ? { check: Math.min(1, diff * pot / BB * .4) } : lossOf(ev, 'raise') });
     }
     if (diff > -.06) return A('check', ['raise'], me + why + ' Schieben und Setzen sind hier etwa gleich gut.', { ...info, close: true });
@@ -134,7 +134,7 @@ function advisePost(T, i, p, L, pot, A) {
   const ok = Object.keys(ev).filter(a => a !== best && ev[best] - ev[a] < tol), diffC = Math.round(evCall);
   const price = ` Sie zahlen ${chips(L.call)} für einen Pot von dann ${chips(pot + L.call)} und brauchen mindestens ${pc(need)}.`;
   const what = ` ${q.name} zeigt hier: ${mixText(mix)}.`;
-  const end = best === 'raise' ? ` Erhöhen bringt mehr Geld in den Pot, solange Sie vorn liegen${rz.f > .25 ? `, und etwa ${pc(rz.f)} der Hände geben sofort auf` : ''}.` : best === 'call' ? ` Mitgehen bringt im Durchschnitt etwa ${chips(Math.max(0, diffC))} Chips.` : diffC < 0 ? ` Mitgehen kostet im Durchschnitt etwa ${chips(-diffC)} Chips.` : ' Mitgehen bringt im Durchschnitt nichts, weil noch weitere Einsätze folgen können.';
+  const end = best === 'raise' ? (rz.c >= .5 ? ` Erhöhen bringt mehr Geld in den Pot, solange Sie vorn liegen${rz.f > .25 ? `, und etwa ${pc(rz.f)} der Hände geben sofort auf` : ''}.` : ` Erhöhen lohnt sich vor allem, weil etwa ${pc(rz.f)} der Hände sofort aufgeben. Bei einem Call gewinnen Sie noch ${pc(rz.c)}.`) : best === 'call' ? ` Mitgehen bringt im Durchschnitt etwa ${chips(Math.max(0, diffC))} Chips.` : diffC < 0 ? ` Mitgehen kostet im Durchschnitt etwa ${chips(-diffC)} Chips.` : ' Mitgehen bringt im Durchschnitt nichts, weil noch weitere Einsätze folgen können.';
   return A(best, ok, me + price + what + end + (ok.length && best !== 'raise' ? ' Das ist knapp.' : ''), { ...base, need, to: rz?.to, close: ok.length > 0, clear: best === 'fold' && e < need - .14, loss: lossOf(ev, best), lesson: n > 1 ? 'a-mehrere' : river ? 'a-lesen' : d.outs >= 4 && mc < 2 ? 'a-chance' : 'a-lesen' });
 }
 function mixText(m) {
